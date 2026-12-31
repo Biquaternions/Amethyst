@@ -91,7 +91,7 @@ public final class NoodleClient {
             throw new UploadException(null, "the report file couldn't be read", thrown);
         }
 
-        final String base = config.noodleUrl().toString();
+        final String base = config.workerUrl().toString();
         final String target = base.endsWith("/") ? base + PATH : base + "/" + PATH;
         try {
             final HttpRequest.Builder out = HttpRequest.newBuilder(URI.create(target))

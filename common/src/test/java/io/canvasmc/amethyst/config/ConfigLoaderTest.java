@@ -34,7 +34,7 @@ class ConfigLoaderTest {
         assertEquals(AmethystConfig.DEFAULT, ConfigLoader.load(nested));
 
         final String written = Files.readString(nested.resolve(ConfigLoader.FILE_NAME));
-        for (final String key : new String[]{"noodle-url", "viewer-url", "token", "auto-upload"}) {
+        for (final String key : new String[]{"remote", "worker-url", "viewer-url", "token", "upload", "automatic"}) {
             assertTrue(written.contains(key + ":"), key);
         }
 
@@ -46,13 +46,15 @@ class ConfigLoaderTest {
     @Test
     void theValuesOfTheFileAreUsed() throws IOException {
         final AmethystConfig config = load("""
-            noodle-url: http://localhost:8080
-            viewer-url: http://localhost:3001/
-            token: amy_abc
-            auto-upload: false
+            remote:
+              worker-url: http://localhost:8080
+              viewer-url: http://localhost:3001/
+              token: amy_abc
+            upload:
+              automatic: false
             """);
 
-        assertEquals(URI.create("http://localhost:8080"), config.noodleUrl());
+        assertEquals(URI.create("http://localhost:8080"), config.workerUrl());
         assertEquals(URI.create("http://localhost:3001/"), config.viewerUrl());
         assertEquals("amy_abc", config.token());
         assertFalse(config.autoUpload());
@@ -62,13 +64,15 @@ class ConfigLoaderTest {
     @Test
     void aValueThatCantBeUsedFallsBackAlone() throws IOException {
         final AmethystConfig config = load("""
-            noodle-url: not a url
-            viewer-url: ftp://example.com
-            token: amy_abc
-            auto-upload: sometimes
+            remote:
+              worker-url: not a url
+              viewer-url: ftp://example.com
+              token: amy_abc
+            upload:
+              automatic: sometimes
             """);
 
-        assertEquals(AmethystConfig.DEFAULT.noodleUrl(), config.noodleUrl());
+        assertEquals(AmethystConfig.DEFAULT.workerUrl(), config.workerUrl());
         assertEquals(AmethystConfig.DEFAULT.viewerUrl(), config.viewerUrl());
         assertEquals("amy_abc", config.token());
         assertEquals(AmethystConfig.DEFAULT.autoUpload(), config.autoUpload());
@@ -76,9 +80,24 @@ class ConfigLoaderTest {
 
     @Test
     void missingKeysKeepTheirDefaults() throws IOException {
-        final AmethystConfig config = load("auto-upload: false\n");
+        final AmethystConfig config = load("upload:\n  automatic: false\n");
 
-        assertEquals(AmethystConfig.DEFAULT.noodleUrl(), config.noodleUrl());
+        assertEquals(AmethystConfig.DEFAULT.workerUrl(), config.workerUrl());
+        assertEquals(AmethystConfig.DEFAULT.viewerUrl(), config.viewerUrl());
+        assertNull(config.token());
+        assertFalse(config.autoUpload());
+    }
+
+    // a section turned into a plain value must not take the other one down with it
+    @Test
+    void aSectionThatIsNotOneFallsBackAlone() throws IOException {
+        final AmethystConfig config = load("""
+            remote: http://localhost:8080
+            upload:
+              automatic: false
+            """);
+
+        assertEquals(AmethystConfig.DEFAULT.workerUrl(), config.workerUrl());
         assertEquals(AmethystConfig.DEFAULT.viewerUrl(), config.viewerUrl());
         assertNull(config.token());
         assertFalse(config.autoUpload());
@@ -86,15 +105,15 @@ class ConfigLoaderTest {
 
     @Test
     void aBlankTokenIsNoToken() throws IOException {
-        assertNull(load("token: \"\"\n").token());
-        assertNull(load("token: \"   \"\n").token());
-        assertNull(load("token:\n").token());
+        assertNull(load("remote:\n  token: \"\"\n").token());
+        assertNull(load("remote:\n  token: \"   \"\n").token());
+        assertNull(load("remote:\n  token:\n").token());
     }
 
     // a broken file is the owner's to fix, overwriting it could lose their token
     @Test
     void aFileThatIsNotYamlGivesTheDefaultsAndIsLeftAlone() throws IOException {
-        final String broken = "noodle-url: [unclosed\n  token: : :\n";
+        final String broken = "remote: [unclosed\n  token: : :\n";
 
         assertEquals(AmethystConfig.DEFAULT, load(broken));
         assertEquals(broken, Files.readString(file()));

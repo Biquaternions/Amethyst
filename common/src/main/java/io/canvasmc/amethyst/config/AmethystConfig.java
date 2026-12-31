@@ -4,7 +4,7 @@ import java.net.URI;
 import org.jspecify.annotations.Nullable;
 
 public record AmethystConfig(
-    URI noodleUrl,
+    URI workerUrl,
     URI viewerUrl,
     @Nullable
     String token,

@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -24,21 +25,29 @@ public final class ConfigLoader {
 
     public static final String FILE_NAME = "config.yml";
 
-    private static final String NOODLE_URL = "noodle-url";
+    private static final String REMOTE = "remote";
+    private static final String WORKER_URL = "worker-url";
     private static final String VIEWER_URL = "viewer-url";
     private static final String TOKEN = "token";
-    private static final String AUTO_UPLOAD = "auto-upload";
+    private static final String UPLOAD = "upload";
+    private static final String AUTOMATIC = "automatic";
 
     private static final String DEFAULT_FILE = """
-        # where finished profiles are uploaded to
-        noodle-url: https://noodle.canvasmc.io
-        # where an uploaded profile is opened
-        viewer-url: https://amethyst.canvasmc.io
-        # an API token from the panel, empty uploads anonymously
-        token: ""
-        # false keeps every profile as a file in this folder
-        auto-upload: true
+        remote:
+          # where finished profiles are uploaded to
+          worker-url: https://noodle.canvasmc.io
+          # where an uploaded profile is opened
+          viewer-url: https://amethyst.canvasmc.io
+          # an API token from the panel, empty uploads anonymously
+          token: ""
+
+        upload:
+          # false keeps every profile as a file in this folder
+          automatic: true
         """;
+
+    // a section that was already warned about as a whole
+    private static final Map<?, ?> DEFAULTED = new HashMap<>();
 
     private static final Set<PosixFilePermission> OWNER_ONLY = PosixFilePermissions.fromString("rw-------");
 
@@ -74,12 +83,29 @@ public final class ConfigLoader {
         }
 
         final AmethystConfig defaults = AmethystConfig.DEFAULT;
+        final Map<?, ?> remote = section(values, REMOTE, file);
+        final Map<?, ?> upload = section(values, UPLOAD, file);
         return new AmethystConfig(
-            url(values, NOODLE_URL, defaults.noodleUrl(), file),
-            url(values, VIEWER_URL, defaults.viewerUrl(), file),
-            token(values, defaults.token(), file),
-            bool(values, AUTO_UPLOAD, defaults.autoUpload(), file)
+            url(remote, REMOTE, WORKER_URL, defaults.workerUrl(), file),
+            url(remote, REMOTE, VIEWER_URL, defaults.viewerUrl(), file),
+            token(remote, defaults.token(), file),
+            bool(upload, UPLOAD, AUTOMATIC, defaults.autoUpload(), file)
         );
+    }
+
+    private static Map<?, ?> section(final Map<?, ?> values, final String name, final Path file) {
+        // an empty section is no section to yaml, its keys fall back on their own
+        final Object value = values.get(name);
+        if (value == null) {
+            return Map.of();
+        }
+
+        if (value instanceof Map<?, ?> map) {
+            return map;
+        }
+
+        AmethystUtils.LOGGER.warn("The {} in {} isn't a section, using its defaults", name, file);
+        return DEFAULTED;
     }
 
     private static void writeDefaults(final Path directory, final Path file) {
@@ -105,7 +131,17 @@ public final class ConfigLoader {
         }
     }
 
-    private static URI url(final Map<?, ?> values, final String key, final URI fallback, final Path file) {
+    private static URI url(
+        final Map<?, ?> values,
+        final String section,
+        final String key,
+        final URI fallback,
+        final Path file
+    ) {
+        if (values == DEFAULTED) {
+            return fallback;
+        }
+
         final Object value = values.get(key);
         if (value instanceof String text) {
             try {
@@ -121,14 +157,18 @@ public final class ConfigLoader {
             }
         }
 
-        warn(key, value == null ? "is missing" : "isn't an absolute http or https url", file);
+        warn(section, key, value == null ? "is missing" : "isn't an absolute http or https url", file);
         return fallback;
     }
 
     @Nullable
     private static String token(final Map<?, ?> values, @Nullable final String fallback, final Path file) {
+        if (values == DEFAULTED) {
+            return fallback;
+        }
+
         if (!values.containsKey(TOKEN)) {
-            warn(TOKEN, "is missing", file);
+            warn(REMOTE, TOKEN, "is missing", file);
             return fallback;
         }
 
@@ -139,7 +179,7 @@ public final class ConfigLoader {
         }
 
         if (!(value instanceof String) && !(value instanceof Number)) {
-            warn(TOKEN, "isn't text", file);
+            warn(REMOTE, TOKEN, "isn't text", file);
             return fallback;
         }
 
@@ -147,17 +187,27 @@ public final class ConfigLoader {
         return token.isEmpty() ? null : token;
     }
 
-    private static boolean bool(final Map<?, ?> values, final String key, final boolean fallback, final Path file) {
+    private static boolean bool(
+        final Map<?, ?> values,
+        final String section,
+        final String key,
+        final boolean fallback,
+        final Path file
+    ) {
+        if (values == DEFAULTED) {
+            return fallback;
+        }
+
         final Object value = values.get(key);
         if (value instanceof Boolean flag) {
             return flag;
         }
 
-        warn(key, value == null ? "is missing" : "isn't true or false", file);
+        warn(section, key, value == null ? "is missing" : "isn't true or false", file);
         return fallback;
     }
 
-    private static void warn(final String key, final String problem, final Path file) {
-        AmethystUtils.LOGGER.warn("The {} in {} {}, using its default", key, file, problem);
+    private static void warn(final String section, final String key, final String problem, final Path file) {
+        AmethystUtils.LOGGER.warn("The {}.{} in {} {}, using its default", section, key, file, problem);
     }
 }
