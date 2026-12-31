@@ -2,6 +2,8 @@ package io.canvasmc.amethyst.config;
 
 import io.canvasmc.amethyst.AmethystUtils;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.Reader;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -32,19 +34,7 @@ public final class ConfigLoader {
     private static final String UPLOAD = "upload";
     private static final String AUTOMATIC = "automatic";
 
-    private static final String DEFAULT_FILE = """
-        remote:
-          # where finished profiles are uploaded to
-          worker-url: https://noodle.canvasmc.io
-          # where an uploaded profile is opened
-          viewer-url: https://amethyst.canvasmc.io
-          # an API token from the panel, empty uploads anonymously
-          token: ""
-
-        upload:
-          # false keeps every profile as a file in this folder
-          automatic: true
-        """;
+    private static final String DEFAULT_RESOURCE = "/" + FILE_NAME;
 
     // a section that was already warned about as a whole
     private static final Map<?, ?> DEFAULTED = new HashMap<>();
@@ -109,7 +99,12 @@ public final class ConfigLoader {
     }
 
     private static void writeDefaults(final Path directory, final Path file) {
-        try {
+        try (final InputStream defaults = ConfigLoader.class.getResourceAsStream(DEFAULT_RESOURCE)) {
+            if (defaults == null) {
+                AmethystUtils.LOGGER.warn("The default {} is missing from the jar, {} isn't written", FILE_NAME, file);
+                return;
+            }
+
             Files.createDirectories(directory);
             final boolean posix = file.getFileSystem().supportedFileAttributeViews().contains("posix");
             // created owner only from the start, so the token is never readable by others for a moment
@@ -117,8 +112,8 @@ public final class ConfigLoader {
                 ? new FileAttribute<?>[] {PosixFilePermissions.asFileAttribute(OWNER_ONLY)}
                 : new FileAttribute<?>[0];
             Files.createFile(file, attributes);
-            try {
-                Files.writeString(file, DEFAULT_FILE, StandardCharsets.UTF_8);
+            try (final OutputStream out = Files.newOutputStream(file)) {
+                defaults.transferTo(out);
             } catch (final IOException | RuntimeException thrown) {
                 // a half written file would warn about every key on each load
                 Files.deleteIfExists(file);
