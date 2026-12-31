@@ -1,5 +1,6 @@
 package io.canvasmc.amethyst;
 
+import io.canvasmc.amethyst.config.ConfigLoader;
 import io.canvasmc.amethyst.environment.ConfigFile;
 import io.canvasmc.amethyst.monitor.NetworkPlatform;
 import io.canvasmc.amethyst.source.SourceResolver;
@@ -32,6 +33,8 @@ public interface PlatformImplementation {
     }
 
     /**
+     * Sets the platform and loads its config
+     *
      * @param implementation
      *     the platform implementation
      *
@@ -46,6 +49,7 @@ public interface PlatformImplementation {
 
             Holder.INSTANCE = implementation;
         }
+        ConfigLoader.load(implementation.configDirectory());
     }
 
     String version();
