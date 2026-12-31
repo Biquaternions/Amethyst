@@ -8,8 +8,9 @@ import fr.fidorial.command.Commands;
 import io.canvasmc.amethyst.monitor.NetworkModule;
 import io.canvasmc.amethyst.profile.Profile;
 import io.canvasmc.amethyst.profile.ProfileSettings;
-import io.canvasmc.amethyst.proto.Metadata;
+import io.canvasmc.amethyst.proto.StopReason;
 import io.canvasmc.amethyst.sampler.SamplerSettings;
+import io.canvasmc.amethyst.upload.ProfileOutcome;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -17,7 +18,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 
 final class AmethystCommand {
     private static final String PERMISSION = "amethyst.command";
@@ -72,12 +75,22 @@ final class AmethystCommand {
 
         reply(source, seconds == 0 ? "Profiling until /amethyst stop" : "Profiling for " + seconds + " seconds");
 
-        profile.finished().whenComplete((report, thrown) -> {
-            if (report != null) {
-                reply(source, "Saved the profile to " + report);
-            }
-            else if (!(thrown instanceof CancellationException)) {
-                fail(source, "The profile couldn't be saved, check the log");
+        profile.finished().whenComplete((outcome, thrown) -> {
+            switch (outcome) {
+                case ProfileOutcome.Uploaded uploaded -> source.sendMessage(
+                    Component.text("Uploaded the profile: ").append(link(uploaded.url().toString()))
+                );
+                case ProfileOutcome.Saved saved when saved.uploadError() == null ->
+                    reply(source, "Saved the profile to " + saved.file());
+                case ProfileOutcome.Saved saved -> fail(
+                    source,
+                    "Couldn't upload the profile (" + saved.uploadError() + "), saved it to " + saved.file()
+                );
+                case null -> {
+                    if (!(thrown instanceof CancellationException)) {
+                        fail(source, "The profile couldn't be saved, check the log");
+                    }
+                }
             }
         });
         return Command.SINGLE_SUCCESS;
@@ -90,7 +103,7 @@ final class AmethystCommand {
         }
 
         reply(source, "Stopping the profile");
-        profile.stop(Metadata.StopReason.STOP_REASON_COMMAND);
+        profile.stop(StopReason.STOP_REASON_COMMAND);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -103,6 +116,12 @@ final class AmethystCommand {
         reply(source, "Cancelled the profile");
         profile.cancel();
         return Command.SINGLE_SUCCESS;
+    }
+
+    private static Component link(final String url) {
+        return Component.text(url, NamedTextColor.AQUA)
+            .decorate(TextDecoration.UNDERLINED)
+            .clickEvent(ClickEvent.openUrl(url));
     }
 
     private static void reply(final CommandSource source, final String message) {

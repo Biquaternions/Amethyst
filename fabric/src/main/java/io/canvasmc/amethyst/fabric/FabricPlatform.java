@@ -15,11 +15,20 @@ import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.fabricmc.loader.api.metadata.Person;
 
 final class FabricPlatform extends MinecraftPlatform {
+    private static final String MOD_ID = "amethyst";
+
     private final SourceResolver sources = new ModSources(mods());
 
     @Override
     public String name() {
         return "Fabric";
+    }
+
+    @Override
+    public String profilerVersion() {
+        return FabricLoader.getInstance().getModContainer(MOD_ID)
+            .map((mod) -> mod.getMetadata().getVersion().getFriendlyString())
+            .orElse("");
     }
 
     @Override

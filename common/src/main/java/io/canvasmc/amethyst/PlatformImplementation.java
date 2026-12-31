@@ -73,6 +73,23 @@ public interface PlatformImplementation {
         return Path.of("").toAbsolutePath();
     }
 
+    default Path configDirectory() {
+        return directory().resolve("amethyst");
+    }
+
+    default String minecraftVersion() {
+        return "";
+    }
+
+    /**
+     * The version of Amethyst this platform runs, as the platform itself knows it: a plugin or a mod reads it from its
+     * own descriptor, a server that bundles Amethyst gives whatever identifies its build. Its written to the header of
+     * every report and sent along with an upload
+     *
+     * @return the Amethyst version, empty when the platform has none
+     */
+    String profilerVersion();
+
     @Unmodifiable
     default List<ConfigFile> configFiles() {
         return List.of();
