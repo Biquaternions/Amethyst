@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.canvasmc.amethyst.mod.common.command.GcCommand;
 import io.canvasmc.amethyst.mod.common.command.HeapDumpCommand;
+import io.canvasmc.amethyst.mod.common.command.PingCommand;
 import io.canvasmc.amethyst.mod.common.command.StartCommand;
 import io.canvasmc.amethyst.mod.common.command.StartType;
 import io.canvasmc.amethyst.mod.common.command.StatusCommand;
@@ -28,7 +29,8 @@ public final class AmethystCommand {
         StopCommand.STOP,
         StopCommand.CANCEL,
         new GcCommand(),
-        new HeapDumpCommand()
+        new HeapDumpCommand(),
+        new PingCommand()
     );
 
     private AmethystCommand() {
