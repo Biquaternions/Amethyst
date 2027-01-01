@@ -43,12 +43,6 @@ public final class TrafficHandler extends ChannelDuplexHandler {
     }
 
     @Override
-    public void channelRead(final ChannelHandlerContext context, final Object message) {
-        bytes(message, true);
-        context.fireChannelRead(message);
-    }
-
-    @Override
     public void write(final ChannelHandlerContext context, final Object message, final ChannelPromise promise) {
         bytes(message, false);
         context.write(message, promise);
@@ -61,5 +55,11 @@ public final class TrafficHandler extends ChannelDuplexHandler {
         }
 
         context.fireChannelInactive();
+    }
+
+    @Override
+    public void channelRead(final ChannelHandlerContext context, final Object message) {
+        bytes(message, true);
+        context.fireChannelRead(message);
     }
 }

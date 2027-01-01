@@ -17,6 +17,9 @@ rootProject.name = "Amethyst"
 include("amethyst-common")
 findProject(":amethyst-common")!!.projectDir = file("common")
 
+// published as source only
+include("mod-common")
+
 include("amethyst-fabric")
 findProject(":amethyst-fabric")!!.projectDir = file("fabric")
 

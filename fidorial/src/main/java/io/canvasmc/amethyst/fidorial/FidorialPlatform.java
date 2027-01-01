@@ -71,11 +71,13 @@ final class FidorialPlatform implements PlatformImplementation {
         return HIDDEN_CONFIG_PATHS;
     }
 
-    Path reports() {
+    @Override
+    public Path reports() {
         return reports;
     }
 
-    int sectionShift() {
+    @Override
+    public int sectionShift() {
         return server.scheduler().regionSectionShift();
     }
 }

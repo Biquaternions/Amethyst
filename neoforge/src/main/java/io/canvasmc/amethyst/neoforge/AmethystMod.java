@@ -35,7 +35,7 @@ public final class AmethystMod {
         NeoForge.EVENT_BUS.addListener(PermissionGatherEvent.Nodes.class, (event) -> event.addNodes(PERMISSION));
         NeoForge.EVENT_BUS.addListener(
             RegisterCommandsEvent.class,
-            (event) -> AmethystCommand.register(event.getDispatcher(), platform, permission())
+            (event) -> AmethystCommand.register(event.getDispatcher(), permission())
         );
         NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, (_) -> platform.serverStarting());
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, (_) -> platform.serverStopping());
