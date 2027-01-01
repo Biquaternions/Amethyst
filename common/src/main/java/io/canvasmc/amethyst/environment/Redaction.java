@@ -7,7 +7,7 @@ import java.util.stream.Stream;
 
 /**
  * Hides personal info in text that goes into reports: usernames in home paths, IP addresses and access tokens. The
- * patterns come from mclogs, https://github.com/aternosorg/mclogs (MIT, Aternos GmbH)
+ * patterns come from mclogs, <a href="https://github.com/aternosorg/mclogs">mclo.gs</a> (MIT, Aternos GmbH)
  */
 public final class Redaction {
     private static final String IPV6 =

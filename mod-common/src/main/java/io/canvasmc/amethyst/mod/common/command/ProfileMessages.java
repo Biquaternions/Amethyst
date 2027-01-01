@@ -1,5 +1,6 @@
 package io.canvasmc.amethyst.mod.common.command;
 
+import io.canvasmc.amethyst.environment.Redaction;
 import io.canvasmc.amethyst.mod.common.AmethystCommand;
 import io.canvasmc.amethyst.module.ModuleRegistry;
 import io.canvasmc.amethyst.profile.Profile;
@@ -148,7 +149,7 @@ public final class ProfileMessages {
                 .append(text("Amethyst Profile", HEADER).withStyle((style) -> style.withBold(true)))
                 .append(hover(
                     text(SEPARATOR + base(profile.report()), DIM),
-                    text(profile.report().toAbsolutePath().toString(), DIM)
+                    text(Redaction.redact(profile.report().toAbsolutePath().toString()), DIM)
                 ))
         );
 
