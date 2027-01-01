@@ -5,6 +5,7 @@ import io.canvasmc.amethyst.PlatformImplementation;
 import io.canvasmc.amethyst.ProfileClock;
 import io.canvasmc.amethyst.ProfilerException;
 import io.canvasmc.amethyst.attribution.ThreadIntervals;
+import io.canvasmc.amethyst.environment.Redaction;
 import io.canvasmc.amethyst.hooks.HookSession;
 import io.canvasmc.amethyst.hooks.ProfilerHooks;
 import io.canvasmc.amethyst.module.ModuleContext;
@@ -529,7 +530,10 @@ public final class Profile {
         }
     }
 
-    private static Mode mode(final @Nullable Focus focus) {
+    private static Mode mode(
+        @Nullable
+        final Focus focus
+    ) {
         return switch (focus) {
             case null -> Mode.MODE_ALL;
             case FocusArea _ -> Mode.MODE_AREA;
@@ -644,7 +648,7 @@ public final class Profile {
         @Unmodifiable
         private List<String> warnings() {
             synchronized (warnings) {
-                return List.copyOf(warnings);
+                return warnings.stream().map(Redaction::redact).toList();
             }
         }
     }

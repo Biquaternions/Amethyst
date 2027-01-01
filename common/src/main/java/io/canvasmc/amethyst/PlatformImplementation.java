@@ -77,8 +77,14 @@ public interface PlatformImplementation {
         return Path.of("").toAbsolutePath();
     }
 
-    default Path configDirectory() {
+    default Path reports() {
         return directory().resolve("amethyst");
+    }
+
+    int sectionShift();
+
+    default Path configDirectory() {
+        return reports();
     }
 
     default String minecraftVersion() {

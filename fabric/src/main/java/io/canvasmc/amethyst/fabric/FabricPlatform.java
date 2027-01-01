@@ -15,6 +15,7 @@ import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.fabricmc.loader.api.metadata.Person;
 
 final class FabricPlatform extends MinecraftPlatform {
+
     private static final String MOD_ID = "amethyst";
 
     private final SourceResolver sources = new ModSources(mods());

@@ -7,7 +7,6 @@ import io.canvasmc.amethyst.monitor.NetworkModule;
 import io.canvasmc.amethyst.monitor.NetworkPlatform;
 import io.canvasmc.amethyst.profile.Profile;
 import io.canvasmc.amethyst.proto.StopReason;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.SharedConstants;
@@ -33,6 +32,11 @@ public abstract class MinecraftPlatform implements PlatformImplementation, Netwo
     }
 
     @Override
+    public int sectionShift() {
+        return Worlds.SECTION_SHIFT;
+    }
+
+    @Override
     public List<ConfigFile> configFiles() {
         final String name = "server.properties";
         return List.of(new ConfigFile(name, directory().resolve(name), ConfigFile.Format.PROPERTIES));
@@ -53,10 +57,6 @@ public abstract class MinecraftPlatform implements PlatformImplementation, Netwo
     @Override
     public String describePacket(final Packet<?> packet) {
         return packet.type().id().toString();
-    }
-
-    public Path reports() {
-        return directory().resolve("amethyst");
     }
 
     public void serverStarting() {

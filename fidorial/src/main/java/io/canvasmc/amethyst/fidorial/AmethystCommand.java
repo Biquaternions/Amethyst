@@ -23,6 +23,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 final class AmethystCommand {
+
     private static final String PERMISSION = "amethyst.command";
 
     // the api has no packet hooks, so it would only ever be empty
@@ -93,6 +94,7 @@ final class AmethystCommand {
                 }
             }
         });
+
         return Command.SINGLE_SUCCESS;
     }
 

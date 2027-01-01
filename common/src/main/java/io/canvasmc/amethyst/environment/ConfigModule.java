@@ -62,7 +62,7 @@ public final class ConfigModule implements ProfilerModule {
                 configs.add(
                     io.canvasmc.amethyst.proto.ConfigFile.newBuilder()
                         .setPath(file.name())
-                        .setJson(GSON.toJson(parsed))
+                        .setJson(Redaction.redact(GSON.toJson(parsed)))
                         .build()
                 );
             } catch (final IOException | RuntimeException thrown) {

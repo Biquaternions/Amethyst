@@ -13,6 +13,7 @@ import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.locating.IModFile;
 
 final class NeoForgePlatform extends MinecraftPlatform {
+
     private static final String MOD_ID = "amethyst";
 
     private final SourceResolver sources = new ModSources(mods());
