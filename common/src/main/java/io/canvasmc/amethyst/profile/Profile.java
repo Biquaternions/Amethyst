@@ -6,9 +6,9 @@ import io.canvasmc.amethyst.PlatformImplementation;
 import io.canvasmc.amethyst.ProfileClock;
 import io.canvasmc.amethyst.ProfilerException;
 import io.canvasmc.amethyst.attribution.ThreadIntervals;
+import io.canvasmc.amethyst.environment.Redaction;
 import io.canvasmc.amethyst.hooks.HookSession;
 import io.canvasmc.amethyst.hooks.ProfilerHooks;
-import io.canvasmc.amethyst.environment.Redaction;
 import io.canvasmc.amethyst.module.ModuleContext;
 import io.canvasmc.amethyst.module.ModuleRegistry;
 import io.canvasmc.amethyst.module.Part;
@@ -517,7 +517,10 @@ public final class Profile {
         }
     }
 
-    private static Metadata.Mode mode(final @Nullable Focus focus) {
+    private static Metadata.Mode mode(
+        @Nullable
+        final Focus focus
+    ) {
         return switch (focus) {
             case null -> Metadata.Mode.MODE_ALL;
             case FocusArea _ -> Metadata.Mode.MODE_AREA;

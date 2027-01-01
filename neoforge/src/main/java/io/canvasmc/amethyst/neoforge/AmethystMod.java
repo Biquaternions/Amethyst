@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 @Mod("amethyst")
 public final class AmethystMod {
+
     private static final PermissionNode<Boolean> PERMISSION =
         new PermissionNode<>("amethyst", "command", PermissionTypes.BOOLEAN, resolver());
 
@@ -41,7 +42,7 @@ public final class AmethystMod {
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, (_) -> platform.serverStopping());
     }
 
-    // Neo changed it's perms api in 26.4.1 (why bruh) so we have to use reflection to make it work for >=26.1
+    // neo changed its perms api in 26.4.1 (why bruh) so we have to use reflection to make it work for >=26.1
     @SuppressWarnings("unchecked")
     private static PermissionNode.PermissionResolver<Boolean> resolver() {
         return (PermissionNode.PermissionResolver<Boolean>) Proxy.newProxyInstance(
@@ -56,7 +57,10 @@ public final class AmethystMod {
         );
     }
 
-    private static boolean admin(@Nullable final Object player) {
+    private static boolean admin(
+        @Nullable
+        final Object player
+    ) {
         return player instanceof ServerPlayer server
             ? server.permissions().hasPermission(Permissions.COMMANDS_ADMIN)
             : player instanceof PermissionSetSupplier supplier

@@ -127,7 +127,7 @@ public final class ProfileMessages {
         try {
             final long bytes = Files.size(report);
             details.append(text(SEPARATOR, LIST)).append(text(size(bytes), INFORMATION));
-        } catch (final IOException ignored) {
+        } catch (final IOException _) {
             // the size is only a detail
         }
 

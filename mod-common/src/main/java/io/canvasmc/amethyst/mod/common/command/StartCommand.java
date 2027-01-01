@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 public final class StartCommand implements Subcommand {
+
     public static final String NAME = "start";
 
     private static final String FLAGS = "flags";
@@ -68,18 +69,15 @@ public final class StartCommand implements Subcommand {
         return new StartType.Ending() {
             @Override
             public <T extends ArgumentBuilder<CommandSourceStack, T>> T end(final T builder) {
-                return builder.executes((context) -> run(type, context, StartOptions.NONE))
+                return builder
+                    .executes((context) -> run(type, context, StartOptions.NONE))
                     .then(Commands.argument(FLAGS, Arguments.greedy())
-                              .suggests(Arguments.suggest(StartOptions::suggest))
-                              .executes((context) -> run(
-                                  type,
-                                  context,
-                                  StartOptions.parse(
-                                      StringArgumentType.getString(
-                                          context,
-                                          FLAGS
-                                      ))
-                              )));
+                        .suggests(Arguments.suggest(StartOptions::suggest))
+                        .executes((context) -> run(
+                            type,
+                            context,
+                            StartOptions.parse(StringArgumentType.getString(context, FLAGS))
+                        )));
             }
         };
     }

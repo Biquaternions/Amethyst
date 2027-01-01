@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.PermissionLevel;
 
 public final class AmethystMod implements ModInitializer {
+
     private static final Identifier PERMISSION = Identifier.fromNamespaceAndPath("amethyst", "command");
 
     @Override

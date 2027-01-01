@@ -59,13 +59,13 @@ public final class HeapDumpCommand implements Subcommand {
             .toAbsolutePath();
 
         Feedback.reply(
-            source, Feedback.lines(List.of(
-                line(false, text(gc ? "Collecting, then dumping the heap" : "Dumping the heap", PRIMARY)).append(text(
-                    ELLIPSIS,
-                    DIM
-                )),
+            source,
+            Feedback.lines(List.of(
+                line(false, text(gc ? "Collecting, then dumping the heap" : "Dumping the heap", PRIMARY))
+                    .append(text(ELLIPSIS, DIM)),
                 sub(text("The server pauses until it's written, this can take a while on big heaps", DIM))
-            )), true
+            )),
+            true
         );
 
         Thread.ofPlatform().name("Amethyst Heap Dump").daemon().start(() -> {
@@ -76,7 +76,8 @@ public final class HeapDumpCommand implements Subcommand {
                 final long took = System.nanoTime() - start;
 
                 Feedback.reply(
-                    source, Feedback.lines(List.of(
+                    source,
+                    Feedback.lines(List.of(
                         line(false, text("Saved ", GOOD))
                             .append(hover(text(file.getFileName().toString(), SECONDARY), text(file.toString(), DIM))),
                         sub(
@@ -85,7 +86,8 @@ public final class HeapDumpCommand implements Subcommand {
                                 .append(text(millis(took), INFORMATION))
                                 .append(text(gc ? ": Live objects only" : ": Everything on the heap", DIM))
                         )
-                    )), true
+                    )),
+                    true
                 );
             } catch (final Throwable thrown) {
                 AmethystUtils.LOGGER.error("Couldn't write the heap dump to {}", file, thrown);

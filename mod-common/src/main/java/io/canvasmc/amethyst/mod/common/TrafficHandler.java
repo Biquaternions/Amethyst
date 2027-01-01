@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.Packet;
 import org.jspecify.annotations.Nullable;
 
 public final class TrafficHandler extends ChannelDuplexHandler {
+
     private final Connection connection;
 
     @Nullable

@@ -65,10 +65,9 @@ public record StartOptions(Set<String> flags, Duration timeout) {
                 flags.add(word);
             }
             else {
-                throw Feedback.fail("Unknown flag " + words.get(i) + ", the flags are " + String.join(
-                    ", ",
-                    known
-                ) + " and " + TIMEOUT);
+                throw Feedback.fail(
+                    "Unknown flag " + words.get(i) + ", the flags are " + String.join(", ", known) + " and " + TIMEOUT
+                );
             }
         }
 

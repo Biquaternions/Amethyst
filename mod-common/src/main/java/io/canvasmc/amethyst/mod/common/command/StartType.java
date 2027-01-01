@@ -26,6 +26,9 @@ public interface StartType {
     @FunctionalInterface
     interface Starter {
         @Nullable
-        Profile start(final @Nullable Focus focus);
+        Profile start(
+            @Nullable
+            final Focus focus
+        );
     }
 }

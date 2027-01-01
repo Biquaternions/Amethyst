@@ -19,7 +19,7 @@ public final class Arguments {
     public static ArgumentType<String> word() {
         try {
             return StringArgument.word();
-        } catch (final NoClassDefFoundError ignored) {
+        } catch (final NoClassDefFoundError _) {
             return StringArgumentType.word();
         }
     }
@@ -27,7 +27,7 @@ public final class Arguments {
     public static ArgumentType<String> greedy() {
         try {
             return StringArgument.greedyString();
-        } catch (final NoClassDefFoundError ignored) {
+        } catch (final NoClassDefFoundError _) {
             return StringArgumentType.greedyString();
         }
     }
@@ -37,7 +37,7 @@ public final class Arguments {
     ) {
         try {
             return serverOnly(suggestions);
-        } catch (final NoClassDefFoundError ignored) {
+        } catch (final NoClassDefFoundError _) {
             return (_, builder) -> suggestions.apply(builder);
         }
     }

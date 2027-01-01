@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 public final class Worlds {
+
     public static final int SECTION_SHIFT = 2;
 
     private static final Map<ResourceKey<Level>, World> WORLDS = new ConcurrentHashMap<>();

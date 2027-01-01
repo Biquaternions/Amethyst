@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
 
 public final class ModSources implements SourceResolver {
+
     private static final ClassLoader LOADER = ModSources.class.getClassLoader();
 
     private final List<Mod> mods;

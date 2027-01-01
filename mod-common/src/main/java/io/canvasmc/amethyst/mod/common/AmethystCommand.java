@@ -18,6 +18,7 @@ import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 
 public final class AmethystCommand {
+
     public static final String NAME = "profiler";
 
     public static final Predicate<CommandSourceStack> ADMINS =
